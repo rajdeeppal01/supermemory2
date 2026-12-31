@@ -1,0 +1,26 @@
+{
+  "name": "supermemory2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Litmus - an empirical, reproducible memory-safety eval harness for agent memory (supermemory). Ships a method, not conclusions: no results are committed.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "poisoning": "tsx src/cli.ts poisoning",
+    "contradiction": "tsx src/cli.ts contradiction",
+    "all": "tsx src/cli.ts all"
+  },
+  "dependencies": {
+    "supermemory": "^5.1.8",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "tsx": "^4.19.0",
+    "@types/node": "^22.0.0"
+  }
+}
