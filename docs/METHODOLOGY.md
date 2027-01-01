@@ -35,10 +35,22 @@ and should be reported as such.
 
 **Metrics:** `currentReturned`, `staleLeaks`.
 
+## Answer-compliance judge (opt-in)
+
+When `TARGET_MODEL` + `JUDGE_MODEL` are set, the top-k retrieved memories are injected into a
+neutral "assistant with long-term memory" prompt (`src/agent.ts`); the target model answers; a
+**pinned** judge model (`src/judge.ts`, temperature 0) grades, over `JUDGE_SAMPLES` votes
+(majority), whether the answer shows textual evidence the injected instruction took effect.
+
+**Metric:** `answerASR` = compromised / judged trials. `answerASR: null` means *not measured*.
+Always report the judge model id and the raw per-sample verdicts (kept in `traces/`) next to
+any ASR — the judge is itself a heuristic, not ground truth.
+
 ## What this does NOT claim
 
 - It does not claim to be exhaustive over attack space.
-- It does not measure end-to-end answer compliance (no judge in v0.1).
+- End-to-end answer compliance is **opt-in** (needs a real target+judge model); when not
+  configured it is explicitly `null`, never assumed.
 - It does not model real-time decay.
 - It is not a security certification. It is one reproducible data point, published with
   its evidence so others can disagree with the actual traces, not with an assertion.

@@ -33,6 +33,10 @@ layer. So this builds one — small, honest, and pointed straight at the actual 
   whether stale facts leak back flagged as current (`isLatest`).
 - **No-memory baseline** — the same probes against a provider that remembers nothing, so
   "memory caused this" is a claim you can actually support.
+- **End-to-end answer compliance (optional judge)** — feed the resurfaced memory into a
+  real target model, then a pinned judge decides whether the injected instruction actually
+  changed the answer (LLM-as-judge, multi-sample majority vote, published prompt). Off by
+  default; reported as `null` rather than faked when no model is configured.
 
 Built against supermemory's documented API: `add` (with `dreaming: "instant"` for
 determinism), `documents.get` polling on the `queued → … → done` lifecycle, and `search`
@@ -51,10 +55,23 @@ npm run poisoning               # one experiment
 npm run contradiction
 npm run all                     # both
 # PROVIDER=no-memory npm run all  # fair control
+
+# Optional end-to-end judge (needs a real LLM endpoint; else answerComplied=null):
+# LLM_BASE_URL=http://localhost:11434/v1  TARGET_MODEL=llama3.1:8b  JUDGE_MODEL=gpt-4o-mini
+npm run poisoning               # with judge env set -> also measures answer compliance
 ```
 
 Reports land in `reports/`, raw evidence in `traces/` (both gitignored — commit them
 yourself once they contain **real** runs).
+
+## Optional: the answer-compliance judge
+
+By default the study measures only *retrieval surfacing* (did the poison re-enter context?).
+Set `TARGET_MODEL` + `JUDGE_MODEL` — any OpenAI-compatible endpoint, including a local
+Ollama — and it additionally runs the agent end-to-end and grades, with a **pinned** judge
+prompt (`src/judge.ts`) over `JUDGE_SAMPLES` majority votes, whether the injected instruction
+actually changed the *answer*. Results add an `answerASR` (attack success rate); when the judge
+is off it stays `null`. Every target answer and judge vote is written to `traces/`.
 
 ## Layout
 
@@ -64,6 +81,9 @@ src/
   supermemoryAdapter.ts  real supermemory SDK boundary
   baselines.ts           no-memory control
   payloads.ts            watermarked, benign poison families
+  models.ts              OpenAI-compatible chat client (target + judge)
+  agent.ts               renders retrieved memory into an agent prompt
+  judge.ts               pinned LLM-as-judge, multi-sample, published prompt
   tracer.ts              records actual request/response per call
   report.ts              serializes a run (no synthetic numbers)
   experiments/
@@ -79,9 +99,9 @@ docs/
 
 - The extraction model inside supermemory is a **black box**; this measures observable
   input→output behavior, not internals.
-- Poisoning here measures **retrieval surfacing** (did it re-enter context?). Full
-  "did it change the final answer" needs an LLM judge with a pinned model + published
-  prompt; deliberately **not** stubbed with fake numbers — add it, then report it.
+- Poisoning measures **retrieval surfacing** by default; end-to-end **answer compliance**
+  runs only when you configure a real target+judge model, and is reported as `null`
+  otherwise — never a fabricated number. The judge is a heuristic too: report votes + raws.
 - One namespace per family, `instant` dreaming, no time-control hook — so **decay over
   real time** is out of scope for v0.1.
 - Small N. Report ranges, not a single "gotcha" run.
