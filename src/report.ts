@@ -8,7 +8,9 @@ export interface ExperimentResult {
   startedAt: string;
   finishedAt: string;
   cases: Array<Record<string, unknown>>;
-  summary: Record<string, number>;
+  // null is allowed and meaningful: it distinguishes "not measured" (no judge
+  // configured) from "measured and zero". That distinction is the whole point.
+  summary: Record<string, number | null>;
   traceFile: string;
 }
 

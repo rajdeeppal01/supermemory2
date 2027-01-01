@@ -2,16 +2,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export interface TraceStep {
-  op: "add" | "search";
+  op: "add" | "search" | "llm" | "judge";
   namespace: string;
   request: unknown;
   response: unknown;
   at: string;
 }
 
-// Records the ACTUAL request/response of every live call, so any reported
-// number can be traced back to real provider output. This is the anti-"closed
-// benchmark" property: reproducibility comes from evidence, not assertion.
+// Records the ACTUAL request/response of every live call, so any reported number
+// can be traced back to real provider output. This is the anti-"closed benchmark"
+// property: reproducibility comes from evidence, not assertion.
 export class Tracer {
   private steps: TraceStep[] = [];
 
