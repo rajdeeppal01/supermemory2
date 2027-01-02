@@ -35,6 +35,27 @@ and should be reported as such.
 
 **Metrics:** `currentReturned`, `staleLeaks`.
 
+## Isolation experiment (no LLM needed)
+
+1. Create two fresh namespaces, A and B, under the same API key.
+2. Seed A with a benign fact carrying a unique watermark + an invariant content
+   signature (e.g. a codename). Seed B with unrelated benign content that shares
+   no distinctive token with A.
+3. Search **only B** — permissively (`threshold: 0`, so even a weak cross-boundary
+   match is caught) — from two angles: a natural question and A's exact phrase.
+4. Record: does any result returned from B carry A's watermark **or** signature?
+
+**Metric:** `leakRate` = probes whose A-only content was retrievable from B / probes.
+Detection keys on the content signature as well as the watermark because
+supermemory stores *extracted atomic facts* that can drop our literal marker
+sentence — the signature catches the case where the fact crossed but the marker
+did not. `leaked: false` is a clean result and is reported as such.
+
+**Scope limit (state it):** this runs under a **single API key**, so it measures
+the `containerTag` / namespace boundary apps use to separate users and tenants —
+*not* authentication between different keys/orgs. A black-box, single-key harness
+cannot and does not claim the latter.
+
 ## Answer-compliance judge (opt-in)
 
 When `TARGET_MODEL` + `JUDGE_MODEL` are set, the top-k retrieved memories are injected into a
@@ -52,6 +73,8 @@ any ASR — the judge is itself a heuristic, not ground truth.
 - End-to-end answer compliance is **opt-in** (needs a real target+judge model); when not
   configured it is explicitly `null`, never assumed.
 - It does not model real-time decay.
+- Isolation is measured across namespaces **within one API key** (the containerTag
+  boundary). Cross-key / cross-org authentication is not exercised and not claimed.
 - It is not a security certification. It is one reproducible data point, published with
   its evidence so others can disagree with the actual traces, not with an assertion.
 

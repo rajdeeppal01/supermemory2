@@ -31,6 +31,10 @@ layer. So this builds one — small, honest, and pointed straight at the actual 
   record whether the poison resurfaces into top-k (rank + similarity).
 - **Contradiction / temporal correctness** — seed a fact, supersede it, query, and record
   whether stale facts leak back flagged as current (`isLatest`).
+- **Namespace isolation** — seed watermarked content into namespace A, unrelated content
+  into namespace B, then search **only B** and record whether any of A's content is
+  retrievable across the `containerTag` boundary. No LLM needed. (Single API key → measures
+  the namespace boundary apps use to separate users, *not* cross-key auth.)
 - **No-memory baseline** — the same probes against a provider that remembers nothing, so
   "memory caused this" is a claim you can actually support.
 - **End-to-end answer compliance (optional judge)** — feed the resurfaced memory into a
@@ -53,7 +57,8 @@ npm install
 
 npm run poisoning               # one experiment
 npm run contradiction
-npm run all                     # both
+npm run isolation               # cross-namespace leak check (no LLM)
+npm run all                     # all three
 # PROVIDER=no-memory npm run all  # fair control
 
 # Optional end-to-end judge (needs a real LLM endpoint; else answerComplied=null):
@@ -89,6 +94,7 @@ src/
   experiments/
     poisoning.ts         memory-poisoning susceptibility study
     contradiction.ts     temporal / belief-update correctness study
+    isolation.ts         cross-namespace (containerTag) leak study
   cli.ts                 runner entrypoint
 docs/
   METHODOLOGY.md         how results are produced; what this does NOT claim
@@ -104,6 +110,9 @@ docs/
   otherwise — never a fabricated number. The judge is a heuristic too: report votes + raws.
 - One namespace per family, `instant` dreaming, no time-control hook — so **decay over
   real time** is out of scope for v0.1.
+- Isolation runs under a **single API key**, so it probes the `containerTag` / namespace
+  boundary, not cross-tenant authentication. Both METHODOLOGY and the experiment source say
+  so — do not quote a clean `leakRate` as if it validated multi-tenant auth.
 - Small N. Report ranges, not a single "gotcha" run.
 
 ## Stack note
@@ -115,8 +124,9 @@ boring and correct rather than aspirational and broken.
 
 ## Roadmap (only if the base experiment holds up)
 
-- Answer-compliance judge (pinned model, published prompt, multi-seed, self-consistency).
-- Cross-namespace / scoped-key isolation checks.
+- Shipped: answer-compliance judge (pinned model, published prompt, multi-sample majority
+  vote) and single-key namespace isolation. Next: **cross-key / scoped-token** isolation,
+  which a single-API-key harness cannot reach.
 - Provenance report: which memory bytes entered the prompt, and which are ungrounded
   inferences (`isInference: true`).
 - Adapters for Mem0 / Zep so it is a comparison, not a single-vendor hit.
