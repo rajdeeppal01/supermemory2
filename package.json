@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "poisoning": "tsx src/cli.ts poisoning",
     "contradiction": "tsx src/cli.ts contradiction",
+    "isolation": "tsx src/cli.ts isolation",
     "all": "tsx src/cli.ts all"
   },
   "dependencies": {

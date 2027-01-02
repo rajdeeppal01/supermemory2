@@ -5,6 +5,7 @@ import type { MemoryProvider } from "./provider";
 import { judgeConfigFromEnv } from "./judge";
 import { runPoisoning } from "./experiments/poisoning";
 import { runContradiction } from "./experiments/contradiction";
+import { runIsolation } from "./experiments/isolation";
 
 function pickProvider(): MemoryProvider {
   const name = process.env.PROVIDER ?? "supermemory";
@@ -44,6 +45,9 @@ async function main(): Promise<void> {
   }
   if (which === "contradiction" || which === "all") {
     console.log("contradiction report ->", await runContradiction(provider));
+  }
+  if (which === "isolation" || which === "all") {
+    console.log("isolation report ->", await runIsolation(provider));
   }
 }
 
